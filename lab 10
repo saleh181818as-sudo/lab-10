@@ -1,0 +1,32 @@
+import numpy as np
+import pandas as pd
+
+np.random.seed(10)
+a = np.concatenate([np.random.lognormal(10, 0.5, 1000), [1e7, 2e7]])
+b = pd.DataFrame({"income": a})
+
+def c(s, k=1.5):
+    d = s.quantile(0.25)
+    e = s.quantile(0.75)
+    f = e - d
+    return d - k * f, e + k * f
+
+def g(h, col, k=1.5):
+    i, j = c(h[col], k)
+    return (h[col] < i) | (h[col] > j)
+
+def k(h, col, z=3):
+    m = h[col].astype(float)
+    n = m.mean()
+    o = m.std(ddof=0)
+    p = (m - n) / o
+    return p.abs() > z
+l = g(b, "income", 1.5)
+q = k(b, "income", 3)
+r, s = c(b["income"], 1.5)
+t = b.copy()
+u = b.copy()
+v = b.copy()
+u["income"] = u["income"].clip(lower=r, upper=s)
+v["income"] = np.log1p(v["income"])
+w = {"n": len(b),"iqr_outliers": int(l.sum()),"z_outliers": int(q.sum()),"raw_mean": float(t["income"].mean()),"capped_mean": float(u["income"].mean()),"log1p_mean": float(v["income"].mean()),}
